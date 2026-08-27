@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSLking-games</title>
+    <!-- פונט מודרני מגוגל (מתוקן) -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: #1f2833;
+            --neon-blue: #66fcf1;
+            --dark-blue: #45f3ff;
+            --text-color: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* סרגל עליון */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue);
+            background-color: #11141a;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--neon-blue);
+            font-size: 28px;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* אזור התחברות */
+        .auth-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .auth-btn, .btn {
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: 0.3s ease;
+            box-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        .auth-btn:hover, .btn:hover {
+            background-color: var(--neon-blue);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        /* כפתור מגן אדמין חבוי */
+        #adminShieldBtn {
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            transition: 0.3s;
+        }
+
+        #adminShieldBtn:hover {
+            transform: scale(1.2);
+            color: #ff3333;
+        }
+
+        /* גריד המשחקים */
+        main {
+            padding: 40px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .game-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background-color: #000;
+        }
+
+        .game-info {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .game-title {
+            margin: 0 0 10px 0;
+            color: var(--neon-blue);
+            font-size: 20px;
+        }
+
+        .game-desc {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        /* חלונות מודאל (פופ-אפ) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 25px var(--neon-blue);
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: var(--neon-blue);
+            margin-top: 0;
+        }
+
+        .modal-content input, .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #111;
+            border: 1px solid var(--neon-blue);
+            color: white;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- סרגל עליון -->
+    <header>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <button id="adminShieldBtn" onclick="openAdminCheck()">🛡️</button>
+            <h1>CSLking-games</h1>
+        </div>
+        
+        <div class="auth-container">
+            <span id="userGreeting" style="align-self: center; margin-left: 10px; color: var(--neon-blue);"></span>
+            <button id="loginBtn" class="auth-btn" onclick="openLogin()">התחברות</button>
+            <button id="logoutBtn" class="auth-btn hidden" onclick="logout()">התנתק</button>
+        </div>
+    </header>
+
+    <!-- תוכן ראשי: גריד משחקים -->
+    <main>
+        <h2 style="border-bottom: 1px solid #333; padding-bottom: 10px;">המשחקים של הפלטפורמה</h2>
+        <div class="games-grid" id="gamesGrid">
+            <!-- המשחקים ייווצרו כאן דינמית על ידי ה-JavaScript -->
+        </div>
+    </main>
+
+    <!-- חלון 1: התחברות -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>התחברות לאתר</h2>
+            <input type="email" id="authEmail" placeholder="הכנס כתובת אימייל">
+            <input type="password" id="authPass" placeholder="הכנס סיסמה">
+            <div class="modal-buttons">
+                <button class="btn" onclick="login()">התחבר</button>
+                <button class="btn" style="border-color:#ff3333; color:#ff3333; box-shadow:0 0 5px #ff3333;" onclick="closeModal('loginModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- חלון 2: בדיקת סיסמת אדמין (המגן) -->
+    <div id="adminAuthModal" class="modal">
+        <div class="modal-content">
+            <h2>כניסת מנהל (Admin)</h2>
+            <p>אנא הזן את קוד האבטחה הסודי:</p>
+            <input type="password" id="adminSecretKey" placeholder="קוד סודי">
+            <div class="modal-buttons">
+                <button class="btn" onclick="verifyAdmin()">אימות</button>
+                <button class="btn" style="border-color:#ff3333; color:#ff3333; box-shadow:0 0 5px #ff3333;" onclick="closeModal('adminAuthModal')">סגור</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- חלון 3: טופס העלאת משחק חדש -->
+    <div id="uploadGameModal" class="modal">
+        <div class="modal-content">
+            <h2>העלאת משחק חדש פאנל אדמין</h2>
+            <input type="text" id="gameNameInput" placeholder="שם המשחק">
+            <textarea id="gameDescInput" placeholder="תיאור קצר של המשחק" rows="3"></textarea>
+            <input type="url" id="gameImgInput" placeholder="URL של תמונת תצוגה">
+            <input type="url" id="gameUrlInput" placeholder="URL של המשחק (קישור)">
+            <div class="modal-buttons">
+                <button class="btn" onclick="addNewGame()">פרסם משחק</button>
+                <button class="btn" style="border-color:#ff3333; color:#ff3333; box-shadow:0 0 5px #ff3333;" onclick="closeModal('uploadGameModal')">ביטול</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // משחקי ברירת מחדל שיופיעו באתר
+        const defaultGames = [
+            {
+                name: "משחק סנייק קלאסי",
+                desc: "משחק הנחש המקורי והמהיר שנוצר במיוחד בשביל הבדיקה של קודפן.",
+                img: "https://unsplash.com",
+                url: "https://github.io" 
+            }
+        ];
+
+        let gamesList = JSON.parse(localStorage.getItem('uploaded_games')) || defaultGames;
+
+        function displayGames() {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = '';
+
+            gamesList.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.innerHTML = `
+                    <img src="${game.img}" alt="${game.name}" class="game-img">
+                    <div class="game-info">
+                        <div>
+                            <h3 class="game-title">${game.name}</h3>
+                            <p class="game-desc">${game.desc}</p>
+                        </div>
+                        <a href="${game.url}" target="_blank" class="btn" style="text-align:center; text-decoration:none; display:block;">שחק עכשיו</a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openLogin() { document.getElementById('loginModal').style.display = 'flex'; }
+        function openAdminCheck() { document.getElementById('adminAuthModal').style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function login() {
+            const email = document.getElementById('authEmail').value;
+            if (email.includes('@')) {
+                document.getElementById('userGreeting').innerText = `שלום, ${email.split('@')[0]}`;
+                document.getElementById('loginBtn').classList.add('hidden');
